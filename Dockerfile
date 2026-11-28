@@ -1,4 +1,4 @@
-FROM node:23 as base
+FROM node:23 AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -10,7 +10,7 @@ WORKDIR /bot
 COPY --chown=node:node pnpm-lock.yaml .
 COPY --chown=node:node package.json .
 
-FROM base as builder
+FROM base AS builder
 
 COPY --chown=node:node tsconfig.base.json .
 COPY --chown=node:node src/ src/
@@ -20,12 +20,10 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm exec prisma generate
 RUN pnpm run build
 
-FROM builder as runner
+FROM builder AS runner
 
 ENV NODE_ENV="production"
-ENV NODe_OPTIONS="--enable-source-maps"
-
-COPY ./.env ./.env
+ENV NODE_OPTIONS="--enable-source-maps"
 
 USER node
 
